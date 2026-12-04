@@ -27,9 +27,9 @@ function Section({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function IdeaCard({ idea, index, hourlyRate, marginPct, visual, estimateHref, finalPrice, selected }: {
+export function IdeaCard({ idea, index, hourlyRate, marginPct, visual, estimateHref, finalPrice, selected, pdfHref, mailHref }: {
   idea: Idea; index: number; hourlyRate: number; marginPct: number; visual?: ReactNode;
-  estimateHref?: string; finalPrice?: number | null; selected?: boolean;
+  estimateHref?: string; finalPrice?: number | null; selected?: boolean; pdfHref?: string; mailHref?: string;
 }) {
   const price = priceRange(idea, hourlyRate, marginPct);
   return (
@@ -59,6 +59,19 @@ export function IdeaCard({ idea, index, hourlyRate, marginPct, visual, estimateH
           </Link>
         )}
       </div>
+
+      {pdfHref && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <a href={pdfHref} target="_blank" rel="noopener" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600">
+            Fiche commerciale PDF
+          </a>
+          {mailHref && (
+            <a href={mailHref} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold hover:bg-stone-50">
+              Préparer l&apos;email
+            </a>
+          )}
+        </div>
+      )}
 
       <p className="text-sm"><span className="font-semibold">Principe : </span>{idea.principle}</p>
       <p className="text-sm"><span className="font-semibold">Valeur pour le client : </span>{idea.client_value}</p>

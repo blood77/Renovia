@@ -13,7 +13,7 @@ Application web qui aide les artisans du meuble à imaginer, visualiser, chiffre
 - [x] Analyse IA (observé / supposé / inconnu, questions) + 3 idées chiffrées avec faisabilité
 - [x] Images avant / après, retouche en langage naturel, versions, crédits remboursés en cas d'échec
 - [x] Calculateur d'estimation (lignes modifiables, marge, prix final validé, TVA, délai)
-- [ ] Fiche commerciale PDF
+- [x] Fiche commerciale PDF (identité, avant / après, travaux, prix, réserves), email d'accompagnement, statut du projet
 - [ ] Mise en ligne de test, démo vidéo et email de présentation
 
 ## Technique

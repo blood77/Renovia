@@ -76,3 +76,13 @@ export async function deleteProject(formData: FormData) {
   revalidatePath("/tableau-de-bord");
   redirect("/tableau-de-bord?supprime=1");
 }
+
+export async function setStatus(projectId: string, status: string) {
+  const allowed = ["brouillon", "analyse", "propositions", "envoye", "accepte", "refuse", "termine"];
+  if (!allowed.includes(status)) return;
+  const { supabase, user } = await getUser();
+  if (!user) return;
+  await supabase.from("projects").update({ status, updated_at: new Date().toISOString() }).eq("id", projectId);
+  revalidatePath(`/projets/${projectId}`);
+  revalidatePath("/tableau-de-bord");
+}
