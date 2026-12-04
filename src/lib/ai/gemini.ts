@@ -52,8 +52,13 @@ async function callOnce(model: string, body: unknown, timeoutMs: number) {
   if (res.status === 404) return "not_found" as const;
   if (!res.ok) {
     const txt = await res.text();
-    if (res.status === 429) throw new AIError(`429 ${txt}`, "Le service d'IA est saturé ou le budget mensuel est atteint. Réessayez plus tard.");
-    throw new AIError(`${res.status} ${txt}`, "Le service d'IA a renvoyé une erreur. Réessayez.");
+    if (res.status === 429) throw new AIError(`429 ${txt}`, `Quota Google atteint (facturation non activée ou limite). Détail : ${txt.slice(0, 160)}`);
+    let detail = txt.slice(0, 200);
+    try { detail = (JSON.parse(txt) as { error?: { message?: string } }).error?.message?.slice(0, 200) ?? detail; } catch {}
+    if (res.status === 403 || res.status === 401) {
+      throw new AIError(`${res.status} ${txt}`, `La clé Google est refusée (accès ou facturation). Détail : ${detail}`);
+    }
+    throw new AIError(`${res.status} ${txt}`, `Le service d'IA a renvoyé une erreur (code ${res.status}). Détail : ${detail}`);
   }
   return res.json() as Promise<{ candidates?: { content?: { parts?: Part[] }; finishReason?: string }[] }>;
 }

@@ -50,8 +50,6 @@ export const ANALYSIS_SCHEMA = {
     },
     ideas: {
       type: "ARRAY",
-      minItems: 3,
-      maxItems: 3,
       items: {
         type: "OBJECT",
         properties: {
