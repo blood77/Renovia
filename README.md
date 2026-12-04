@@ -8,7 +8,8 @@ Application web qui aide les artisans du meuble à imaginer, visualiser, chiffre
 - [x] Socle : inscription, connexion, profil de l'entreprise (logo, tarifs), tableau de bord
 - [x] Offre gratuite : 3 projets maximum par artisan (bloqué au niveau de la base de données)
 - [x] Séparation stricte des données entre entreprises (Row Level Security + stockage privé)
-- [ ] Création de projet (photos, description, dictée, dimensions, budget)
+- [x] Création de projet (photos depuis le téléphone, description, dictée vocale, dimensions, budget, consentement)
+- [x] Fiche projet et suppression du projet avec ses photos
 - [ ] Analyse IA + 3 idées de transformation
 - [ ] Images avant / après
 - [ ] Calculateur d'estimation

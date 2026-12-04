@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink, Card, Notice } from "@/components/ui";
 import { getUser } from "@/lib/supabase/server";
+import { STATUS_LABELS } from "@/lib/projects/status";
 
 const STATUSES: { id: string; label: string }[] = [
   { id: "brouillon", label: "Nouveaux" },
@@ -11,7 +12,8 @@ const STATUSES: { id: string; label: string }[] = [
   { id: "termine", label: "Terminées" },
 ];
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: PageProps<"/tableau-de-bord">) {
+  const { supprime } = await searchParams;
   const { supabase } = await getUser();
   const [{ data: company }, { data: quota }, { data: projects }] = await Promise.all([
     supabase.from("companies").select("name").maybeSingle(),
@@ -31,9 +33,10 @@ export default async function DashboardPage() {
           <p className="text-sm text-stone-500">Bonjour{company?.name ? `, ${company.name}` : ""}</p>
           <h1 className="text-3xl font-bold tracking-tight">Tableau de bord</h1>
         </div>
-        <ButtonLink href="/tableau-de-bord" aria-disabled className="pointer-events-none opacity-50 text-lg">+ Nouveau projet (bientôt)</ButtonLink>
+        <ButtonLink href="/projets/nouveau" className="text-lg">+ Nouveau projet</ButtonLink>
       </div>
 
+      {supprime && <Notice tone="success">Le projet et ses photos ont été supprimés.</Notice>}
       {!company?.name && (
         <Notice tone="warning">
           Complétez d&apos;abord <Link className="font-semibold underline" href="/parametres">le profil de votre entreprise</Link> : il
@@ -69,11 +72,16 @@ export default async function DashboardPage() {
         {projects && projects.length > 0 ? (
           <ul className="mt-3 divide-y divide-stone-100">
             {projects.map((p) => (
-              <li key={p.id} className="py-3">{p.title} {p.client_name && <span className="text-stone-500">· {p.client_name}</span>}</li>
+              <li key={p.id}>
+                <Link href={`/projets/${p.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-brand-700">
+                  <span>{p.title} {p.client_name && <span className="text-stone-500">· {p.client_name}</span>}</span>
+                  <span className="text-sm text-stone-500">{STATUS_LABELS[p.status] ?? p.status}</span>
+                </Link>
+              </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-stone-600">Aucun projet pour l&apos;instant. La création de projet arrive à la prochaine étape.</p>
+          <p className="mt-2 text-stone-600">Aucun projet pour l&apos;instant. Cliquez sur « Nouveau projet » pour commencer.</p>
         )}
       </Card>
     </div>
