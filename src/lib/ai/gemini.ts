@@ -12,7 +12,7 @@ type Part = { text?: string; inlineData?: { mimeType: string; data: string }; in
 const resolved = new Map<string, string>();
 
 async function pickModel(kind: "text" | "image"): Promise<string | null> {
-  const key = process.env.GEMINI_API_KEY!;
+  const key = process.env.GEMINI_API_KEY!.trim().replace(/^["']|["']$/g, "");
   const res = await fetch(`${API}?pageSize=200`, { headers: { "x-goog-api-key": key } }).catch(() => null);
   if (!res?.ok) return null;
   const { models = [] } = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
@@ -39,7 +39,7 @@ async function call(model: string, body: unknown, timeoutMs: number, kind: "text
 }
 
 async function callOnce(model: string, body: unknown, timeoutMs: number) {
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY?.trim().replace(/^["']|["']$/g, "");
   if (!key) throw new AIError("GEMINI_API_KEY manquante", "L'IA n'est pas encore configurée sur ce serveur.");
   const res = await fetch(`${API}/${model}:generateContent`, {
     method: "POST",
