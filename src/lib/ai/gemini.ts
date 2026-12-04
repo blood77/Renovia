@@ -6,7 +6,38 @@ const API = "https://generativelanguage.googleapis.com/v1beta/models";
 
 type Part = { text?: string; inlineData?: { mimeType: string; data: string }; inline_data?: { mime_type: string; data: string } };
 
-async function call(model: string, body: unknown, timeoutMs: number) {
+// Les noms de modèles Google changent souvent. Si le modèle configuré n'existe plus,
+// on choisit automatiquement un modèle disponible de la même famille.
+const resolved = new Map<string, string>();
+
+async function pickModel(kind: "text" | "image"): Promise<string | null> {
+  const key = process.env.GEMINI_API_KEY!;
+  const res = await fetch(`${API}?pageSize=200`, { headers: { "x-goog-api-key": key } }).catch(() => null);
+  if (!res?.ok) return null;
+  const { models = [] } = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+  const names = models
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+    .map((m) => m.name.replace("models/", ""))
+    .filter((n) => !n.includes("preview") || kind === "image");
+  const pick = kind === "image"
+    ? names.find((n) => n.includes("flash") && n.includes("image")) ?? names.find((n) => n.includes("image"))
+    : names.find((n) => n.includes("flash") && !n.includes("lite") && !n.includes("image") && !n.includes("tts") && !n.includes("live"));
+  return pick ?? null;
+}
+
+async function call(model: string, body: unknown, timeoutMs: number, kind: "text" | "image" = "text") {
+  const first = await callOnce(resolved.get(model) ?? model, body, timeoutMs);
+  if (first !== "not_found") return first;
+  const alt = await pickModel(kind);
+  if (!alt) throw new AIError(`modèle ${model} introuvable`, "Le modèle d'IA configuré n'est plus disponible.");
+  console.warn(`[ai] modèle ${model} introuvable, utilisation de ${alt}`);
+  resolved.set(model, alt);
+  const second = await callOnce(alt, body, timeoutMs);
+  if (second === "not_found") throw new AIError(`modèle ${alt} introuvable`, "Le modèle d'IA configuré n'est plus disponible.");
+  return second;
+}
+
+async function callOnce(model: string, body: unknown, timeoutMs: number) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AIError("GEMINI_API_KEY manquante", "L'IA n'est pas encore configurée sur ce serveur.");
   const res = await fetch(`${API}/${model}:generateContent`, {
@@ -17,6 +48,7 @@ async function call(model: string, body: unknown, timeoutMs: number) {
   }).catch((e) => {
     throw new AIError(`réseau: ${e}`, "Le service d'IA ne répond pas. Réessayez dans un instant.");
   });
+  if (res.status === 404) return "not_found" as const;
   if (!res.ok) {
     const txt = await res.text();
     if (res.status === 429) throw new AIError(`429 ${txt}`, "Le service d'IA est saturé ou le budget mensuel est atteint. Réessayez plus tard.");
@@ -75,6 +107,7 @@ export const gemini: AIProvider = {
         generationConfig: { responseModalities: ["IMAGE"] },
       },
       120_000,
+      "image",
     );
     const parts = json.candidates?.[0]?.content?.parts ?? [];
     for (const p of parts) {
