@@ -107,7 +107,7 @@ export const gemini: AIProvider = {
         contents: [
           {
             role: "user",
-            parts: [{ inlineData: { mimeType: input.image.mimeType, data: input.image.base64 } }, { text: input.instruction }],
+            parts: [...input.images.map((im) => ({ inlineData: { mimeType: im.mimeType, data: im.base64 } })), { text: input.instruction }],
           },
         ],
         generationConfig: { responseModalities: ["IMAGE"] },

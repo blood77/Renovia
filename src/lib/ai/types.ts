@@ -51,7 +51,8 @@ export type AnalysisInput = {
 export type AnalysisOutput = { analysis: Analysis; ideas: Idea[]; model: string };
 
 export type ImageEditInput = {
-  image: { mimeType: string; base64: string };
+  // Une ou plusieurs images, dans l'ordre décrit par l'instruction (ex. 1 = photo d'origine, 2 = version actuelle).
+  images: { mimeType: string; base64: string }[];
   instruction: string;
 };
 

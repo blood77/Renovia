@@ -26,6 +26,7 @@ export const mock: AIProvider = {
     };
   },
   async editImage(input) {
-    return { mimeType: input.image.mimeType, base64: input.image.base64, model: "mock" };
+    const last = input.images[input.images.length - 1];
+    return { mimeType: last.mimeType, base64: last.base64, model: "mock" };
   },
 };

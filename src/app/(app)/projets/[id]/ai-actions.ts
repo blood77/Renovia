@@ -70,8 +70,12 @@ export async function runAnalysis(_: AiState, formData: FormData): Promise<AiSta
   return { ok: true };
 }
 
-const KEEP_SUFFIX =
-  " Keep exactly the same object, shape, proportions, camera angle, framing, lighting and background. Do not add or remove parts unless asked. Photorealistic, professional product photo quality.";
+const STRUCTURE_RULES =
+  " STRICT RULES: keep exactly the same piece of furniture with the same structure: same overall shape and proportions, " +
+  "same number of drawers and doors, same arrangement of drawers (same rows and columns), same panel divisions, same mouldings, " +
+  "same feet and base, same handles in the same positions unless the instruction explicitly changes them. " +
+  "Keep the same camera angle, framing, lighting and background. Only change colors, finishes and materials as described. " +
+  "Photorealistic, professional product photo quality.";
 
 /** Génère (ou retouche) le visuel d'une idée. 1 crédit image par appel. */
 export async function generateVisual(_: AiState, formData: FormData): Promise<AiState> {
@@ -85,24 +89,32 @@ export async function generateVisual(_: AiState, formData: FormData): Promise<Ai
   if (!idea) return { error: "Idée introuvable." };
   const ideaData = normalizeIdea(idea.data);
 
-  // Image de départ : la photo d'origine, ou la version générée à retoucher.
+  // Photo d'origine (toujours envoyée) + version à retoucher (si retouche).
+  const { data: orig } = await supabase.from("project_photos").select("path")
+    .eq("project_id", idea.project_id).eq("kind", "original").order("created_at").limit(1).maybeSingle();
+  if (!orig) return { error: "Aucune photo de départ." };
   let basePath: string | null = null;
   if (retouch && baseId) {
     const { data } = await supabase.from("project_photos").select("path").eq("id", baseId).eq("idea_id", ideaId).maybeSingle();
     basePath = data?.path ?? null;
   }
-  if (!basePath) {
-    const { data } = await supabase.from("project_photos").select("path")
-      .eq("project_id", idea.project_id).eq("kind", "original").order("created_at").limit(1).maybeSingle();
-    basePath = data?.path ?? null;
-  }
-  if (!basePath) return { error: "Aucune photo de départ." };
-  const { data: blob } = await supabase.storage.from("photos").download(basePath);
-  if (!blob) return { error: "La photo de départ n'a pas pu être lue." };
+  const load = async (path: string) => {
+    const { data } = await supabase.storage.from("photos").download(path);
+    return data ? { mimeType: data.type || "image/jpeg", base64: await toBase64(data) } : null;
+  };
+  const original = await load(orig.path);
+  if (!original) return { error: "La photo de départ n'a pas pu être lue." };
+  const current = basePath ? await load(basePath) : null;
 
-  const instruction = retouch
-    ? `Edit this image following this instruction (written in French by a furniture craftsman): "${retouch}". Change only what is asked.${KEEP_SUFFIX}`
-    : `${ideaData.image_instruction}${KEEP_SUFFIX}`;
+  const images = current ? [original, current] : [original];
+  const instruction = current
+    ? `Image 1 is the ORIGINAL photo of the client's real furniture. Image 2 is the current proposed transformation. ` +
+      `Create a new version of image 2 applying this instruction, written in French by a furniture craftsman: "${retouch}". ` +
+      `When the instruction says to keep, conserve or "garder" an element, it means: make that element look exactly as it does in the ORIGINAL photo (image 1). ` +
+      `Change nothing else from image 2.${STRUCTURE_RULES}`
+    : retouch
+      ? `Edit this photo of a client's furniture following this instruction, written in French by a furniture craftsman: "${retouch}".${STRUCTURE_RULES}`
+      : `${ideaData.image_instruction}${STRUCTURE_RULES}`;
 
   const { error: creditError } = await supabase.rpc("consume_credit", { kind: "image" });
   if (creditError) {
@@ -110,10 +122,7 @@ export async function generateVisual(_: AiState, formData: FormData): Promise<Ai
       ? "Vous avez utilisé toutes vos images gratuites." : "Impossible de vérifier vos crédits. Réessayez." };
   }
   try {
-    const out = await getAI().editImage({
-      image: { mimeType: blob.type || "image/jpeg", base64: await toBase64(blob) },
-      instruction,
-    });
+    const out = await getAI().editImage({ images, instruction });
     const ext = out.mimeType.includes("png") ? "png" : out.mimeType.includes("webp") ? "webp" : "jpg";
     const path = `${user.id}/${idea.project_id}/gen-${crypto.randomUUID()}.${ext}`;
     const { error: upErr } = await supabase.storage.from("photos")
