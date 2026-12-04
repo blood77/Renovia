@@ -4,6 +4,11 @@ import { Button, Card, Notice } from "@/components/ui";
 import { getUser } from "@/lib/supabase/server";
 import { STATUS_LABELS } from "@/lib/projects/status";
 import { deleteProject } from "../actions";
+import type { Analysis, Idea } from "@/lib/ai/types";
+import { AnalysisView, AnalyzeButton } from "./AnalysisPanel";
+import { IdeaCard } from "./IdeaCard";
+
+export const maxDuration = 120;
 
 export default async function ProjectPage({ params, searchParams }: PageProps<"/projets/[id]">) {
   const { id } = await params;
@@ -17,6 +22,11 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     ? await supabase.storage.from("photos").createSignedUrls(originals.map((p) => p.path), 3600)
     : { data: [] };
 
+  const [{ data: ideas }, { data: company }] = await Promise.all([
+    supabase.from("ideas").select("id,data,position").eq("project_id", id).order("position"),
+    supabase.from("companies").select("hourly_rate,margin_pct").maybeSingle(),
+  ]);
+  const analysis = project.analysis as Analysis | null;
   const budget =
     project.budget_min || project.budget_max
       ? `${project.budget_min ?? "?"} à ${project.budget_max ?? "?"} €`
@@ -63,10 +73,29 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
         </dl>
       </Card>
 
-      <Card className="border-dashed">
-        <h2 className="font-semibold">Analyse et idées de transformation</h2>
-        <p className="mt-1 text-stone-600">Prochaine étape du développement : l&apos;IA analysera ces photos et proposera 3 transformations.</p>
-      </Card>
+      {analysis ? (
+        <>
+          <AnalysisView analysis={analysis} projectId={project.id} />
+          <section className="space-y-4">
+            <h2 className="text-2xl font-bold">3 idées de transformation</h2>
+            <div className="grid gap-4 lg:grid-cols-3">
+              {(ideas ?? []).map((row, i) => (
+                <IdeaCard key={row.id} idea={row.data as Idea} index={i}
+                  hourlyRate={Number(company?.hourly_rate ?? 45)} marginPct={Number(company?.margin_pct ?? 30)} />
+              ))}
+            </div>
+            <AnalyzeButton projectId={project.id} label="Proposer 3 autres idées (1 crédit)" withAnswers={false} />
+          </section>
+        </>
+      ) : (
+        <Card>
+          <h2 className="text-lg font-semibold">Analyse et idées de transformation</h2>
+          <p className="mb-4 mt-1 text-stone-600">
+            L&apos;IA va étudier les photos, distinguer ce qu&apos;elle voit de ce qu&apos;elle suppose, puis proposer 3 transformations chiffrées.
+          </p>
+          <AnalyzeButton projectId={project.id} label="Lancer l'analyse IA (1 crédit)" />
+        </Card>
+      )}
 
       <form action={deleteProject}>
         <input type="hidden" name="id" value={project.id} />
