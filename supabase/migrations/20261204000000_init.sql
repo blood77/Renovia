@@ -127,6 +127,15 @@ create policy "own estimates" on public.estimates
 create policy "read own quota" on public.quotas
   for select using (owner_id = auth.uid());
 
+-- Droits d'accès explicites (fonctionne même si l'option « exposer automatiquement les tables » est désactivée).
+-- Les règles RLS ci-dessus limitent ensuite chaque utilisateur à ses propres lignes.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.companies, public.projects, public.project_photos,
+  public.ideas, public.estimates to authenticated;
+grant select on public.quotas to authenticated;
+revoke all on public.companies, public.projects, public.project_photos, public.ideas, public.estimates,
+  public.quotas from anon;
+
 -- ---------------------------------------------------------------
 -- Création automatique du profil et des quotas à l'inscription
 -- ---------------------------------------------------------------
@@ -202,9 +211,13 @@ end; $$;
 create trigger projects_quota before insert on public.projects
   for each row execute function public.before_project_insert();
 
-revoke execute on function public.consume_credit(text) from anon;
+grant execute on function public.consume_credit(text) to authenticated;
+grant execute on function public.refund_credit(text) to authenticated;
+revoke execute on function public.consume_credit(text) from public, anon;
+revoke execute on function public.refund_credit(text) from public;
 revoke execute on function public.refund_credit(text) from anon;
-revoke execute on function public.handle_new_user() from anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.before_project_insert() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------
 -- Stockage privé des photos : chemin = <owner_id>/<project_id>/<fichier>
