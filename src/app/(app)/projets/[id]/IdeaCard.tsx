@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui";
 import type { Idea } from "@/lib/ai/types";
 import type { ReactNode } from "react";
@@ -26,10 +27,13 @@ function Section({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function IdeaCard({ idea, index, hourlyRate, marginPct, visual }: { idea: Idea; index: number; hourlyRate: number; marginPct: number; visual?: ReactNode }) {
+export function IdeaCard({ idea, index, hourlyRate, marginPct, visual, estimateHref, finalPrice, selected }: {
+  idea: Idea; index: number; hourlyRate: number; marginPct: number; visual?: ReactNode;
+  estimateHref?: string; finalPrice?: number | null; selected?: boolean;
+}) {
   const price = priceRange(idea, hourlyRate, marginPct);
   return (
-    <Card className="flex flex-col gap-4">
+    <Card className={`flex flex-col gap-4 ${selected ? "ring-2 ring-brand-500" : ""}`}>
       <div>
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full bg-brand-100 px-2.5 py-1 text-brand-700">Idée {index + 1} · {AXIS[idea.axis] ?? idea.axis}</span>
@@ -48,6 +52,12 @@ export function IdeaCard({ idea, index, hourlyRate, marginPct, visual }: { idea:
           Matériaux {euro(idea.materials_cost_min)}–{euro(idea.materials_cost_max)} · {idea.labor_hours_min}–{idea.labor_hours_max} h de travail.
           Estimation de l&apos;IA, à vérifier : ce n&apos;est pas un devis.
         </p>
+        {finalPrice != null && <p className="mt-2 font-semibold">Votre prix validé : {euro(finalPrice)} HT</p>}
+        {estimateHref && (
+          <Link href={estimateHref} className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm ring-1 ring-brand-100 hover:bg-brand-50">
+            {finalPrice != null || selected ? "Modifier mon estimation" : "Chiffrer cette idée"}
+          </Link>
+        )}
       </div>
 
       <p className="text-sm"><span className="font-semibold">Principe : </span>{idea.principle}</p>

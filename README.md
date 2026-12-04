@@ -12,7 +12,7 @@ Application web qui aide les artisans du meuble à imaginer, visualiser, chiffre
 - [x] Fiche projet et suppression du projet avec ses photos
 - [x] Analyse IA (observé / supposé / inconnu, questions) + 3 idées chiffrées avec faisabilité
 - [x] Images avant / après, retouche en langage naturel, versions, crédits remboursés en cas d'échec
-- [ ] Calculateur d'estimation
+- [x] Calculateur d'estimation (lignes modifiables, marge, prix final validé, TVA, délai)
 - [ ] Fiche commerciale PDF
 - [ ] Mise en ligne de test, démo vidéo et email de présentation
 

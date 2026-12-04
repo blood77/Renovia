@@ -33,10 +33,12 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     ? await supabase.storage.from("photos").createSignedUrls(originals.map((p) => p.path), 3600)
     : { data: [] };
 
-  const [{ data: ideas }, { data: company }] = await Promise.all([
-    supabase.from("ideas").select("id,data,position").eq("project_id", id).order("position"),
+  const [{ data: ideas }, { data: company }, { data: estimates }] = await Promise.all([
+    supabase.from("ideas").select("id,data,position,selected").eq("project_id", id).order("position"),
     supabase.from("companies").select("hourly_rate,margin_pct").maybeSingle(),
+    supabase.from("estimates").select("idea_id,final_price").eq("project_id", id),
   ]);
+  const finalByIdea = new Map((estimates ?? []).map((e) => [e.idea_id, e.final_price != null ? Number(e.final_price) : null]));
   const analysis = project.analysis as Analysis | null;
   const budget =
     project.budget_min || project.budget_max
@@ -93,6 +95,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
               {(ideas ?? []).map((row, i) => (
                 <IdeaCard key={row.id} idea={row.data as Idea} index={i}
                   hourlyRate={Number(company?.hourly_rate ?? 45)} marginPct={Number(company?.margin_pct ?? 30)}
+                  estimateHref={`/projets/${project.id}/estimation/${row.id}`} finalPrice={finalByIdea.get(row.id) ?? null} selected={row.selected}
                   visual={<VisualPanel ideaId={row.id} originalUrl={signed?.[0]?.signedUrl ?? null} visuals={visualsByIdea.get(row.id) ?? []} />} />
               ))}
             </div>
