@@ -9,6 +9,7 @@ import { normalizeAnalysis, normalizeIdea } from "@/lib/ai/normalize";
 import { AnalysisView, AnalyzeButton } from "./AnalysisPanel";
 import { IdeaCard } from "./IdeaCard";
 import { VisualPanel, type Visual } from "./VisualPanel";
+import { getSector } from "@/lib/sectors";
 
 export const maxDuration = 120;
 
@@ -124,12 +125,12 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   );
 }
 
-function mailto(project: { client_email: string | null; client_name: string | null; title: string }, companyName: string, ideaName: string) {
+function mailto(project: { client_email: string | null; client_name: string | null; title: string; category?: string | null }, companyName: string, ideaName: string) {
   const subject = `Proposition de transformation : ${ideaName}`;
   const body = [
     `Bonjour${project.client_name ? ` ${project.client_name}` : ""},`,
     "",
-    `Suite à votre demande, voici une proposition de transformation pour votre meuble : « ${ideaName} ».`,
+    `Suite à votre demande, voici une proposition de transformation pour ${getSector(project.category).texts.yourSubject} : « ${ideaName} ».`,
     "Vous trouverez en pièce jointe la fiche avec le visuel avant / après, les travaux envisagés et l'estimation.",
     "",
     "Le visuel est une illustration pour vous aider à vous projeter. Je reste à votre disposition pour en discuter ou ajuster le projet.",

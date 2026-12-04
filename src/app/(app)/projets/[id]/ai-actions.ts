@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getAI, AIError, type Idea } from "@/lib/ai";
 import { getUser } from "@/lib/supabase/server";
 import { normalizeIdea } from "@/lib/ai/normalize";
+import { getSector } from "@/lib/sectors";
 
 export type AiState = { error?: string; ok?: boolean };
 
@@ -50,6 +51,7 @@ export async function runAnalysis(_: AiState, formData: FormData): Promise<AiSta
       constraints: project.constraints,
       answers: allAnswers,
       hourlyRate: Number(company?.hourly_rate ?? 45),
+      sector: project.category,
     });
     await supabase.from("ideas").delete().eq("project_id", projectId);
     const { error: insErr } = await supabase.from("ideas").insert(
@@ -70,13 +72,6 @@ export async function runAnalysis(_: AiState, formData: FormData): Promise<AiSta
   return { ok: true };
 }
 
-const STRUCTURE_RULES =
-  " STRICT RULES: keep exactly the same piece of furniture with the same structure: same overall shape and proportions, " +
-  "same number of drawers and doors, same arrangement of drawers (same rows and columns), same panel divisions, same mouldings, " +
-  "same feet and base, same handles in the same positions unless the instruction explicitly changes them. " +
-  "Keep the same camera angle, framing, lighting and background. Only change colors, finishes and materials as described. " +
-  "Photorealistic, professional product photo quality.";
-
 /** Génère (ou retouche) le visuel d'une idée. 1 crédit image par appel. */
 export async function generateVisual(_: AiState, formData: FormData): Promise<AiState> {
   const { supabase, user } = await getUser();
@@ -90,6 +85,9 @@ export async function generateVisual(_: AiState, formData: FormData): Promise<Ai
   const ideaData = normalizeIdea(idea.data);
 
   // Photo d'origine (toujours envoyée) + version à retoucher (si retouche).
+  const { data: proj } = await supabase.from("projects").select("category").eq("id", idea.project_id).maybeSingle();
+  const t = getSector(proj?.category).texts;
+  const STRUCTURE_RULES = t.imageRules;
   const { data: orig } = await supabase.from("project_photos").select("path")
     .eq("project_id", idea.project_id).eq("kind", "original").order("created_at").limit(1).maybeSingle();
   if (!orig) return { error: "Aucune photo de départ." };
@@ -108,12 +106,12 @@ export async function generateVisual(_: AiState, formData: FormData): Promise<Ai
 
   const images = current ? [original, current] : [original];
   const instruction = current
-    ? `Image 1 is the ORIGINAL photo of the client's real furniture. Image 2 is the current proposed transformation. ` +
-      `Create a new version of image 2 applying this instruction, written in French by a furniture craftsman: "${retouch}". ` +
+    ? `Image 1 is the ORIGINAL photo of ${t.imageSubject}. Image 2 is the current proposed transformation. ` +
+      `Create a new version of image 2 applying this instruction, written in French by a ${t.imageCraftsman}: "${retouch}". ` +
       `When the instruction says to keep, conserve or "garder" an element, it means: make that element look exactly as it does in the ORIGINAL photo (image 1). ` +
       `Change nothing else from image 2.${STRUCTURE_RULES}`
     : retouch
-      ? `Edit this photo of a client's furniture following this instruction, written in French by a furniture craftsman: "${retouch}".${STRUCTURE_RULES}`
+      ? `Edit this photo of ${t.imageSubject} following this instruction, written in French by a ${t.imageCraftsman}: "${retouch}".${STRUCTURE_RULES}`
       : `${ideaData.image_instruction}${STRUCTURE_RULES}`;
 
   const { error: creditError } = await supabase.rpc("consume_credit", { kind: "image" });

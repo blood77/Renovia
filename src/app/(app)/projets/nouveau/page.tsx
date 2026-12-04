@@ -6,6 +6,7 @@ import { NewProjectForm } from "./NewProjectForm";
 export default async function NewProjectPage() {
   const { supabase } = await getUser();
   const { data: quota } = await supabase.from("quotas").select("projects_used,projects_limit,plan").maybeSingle();
+  const { data: company } = await supabase.from("companies").select("trade").maybeSingle();
   const left = quota ? quota.projects_limit - quota.projects_used : 0;
   return (
     <div className="space-y-6">
@@ -22,7 +23,7 @@ export default async function NewProjectPage() {
           <p className="mt-2 text-stone-600">Merci d&apos;avoir testé Rénov&apos;IA ! Contactez-nous pour continuer à l&apos;utiliser.</p>
         </Card>
       ) : (
-        <NewProjectForm />
+        <NewProjectForm sector={company?.trade ?? "mobilier"} />
       )}
     </div>
   );

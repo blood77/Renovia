@@ -1,5 +1,5 @@
 import "server-only";
-import { ANALYSIS_SCHEMA, ANALYSIS_SYSTEM, analysisUserPrompt } from "./prompts";
+import { ANALYSIS_SCHEMA, analysisSystem, analysisUserPrompt } from "./prompts";
 import { normalizeAnalysis, normalizeIdea } from "./normalize";
 import { AIError, type AIProvider, type AnalysisOutput, type ImageEditOutput } from "./types";
 
@@ -71,7 +71,7 @@ export const gemini: AIProvider = {
     const json = await call(
       model,
       {
-        systemInstruction: { parts: [{ text: ANALYSIS_SYSTEM }] },
+        systemInstruction: { parts: [{ text: analysisSystem(input.sector) }] },
         contents: [
           {
             role: "user",

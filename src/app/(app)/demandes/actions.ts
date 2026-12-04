@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
+import { getSector } from "@/lib/sectors";
 
 export async function convertRequest(formData: FormData) {
   const { supabase, user } = await getUser();
@@ -11,7 +12,9 @@ export async function convertRequest(formData: FormData) {
   if (!r) redirect("/demandes");
   if (r.project_id) redirect(`/projets/${r.project_id}`);
 
+  const { data: company } = await supabase.from("companies").select("trade").maybeSingle();
   const { data: project, error } = await supabase.from("projects").insert({
+    category: getSector(company?.trade).id,
     title: `Demande de ${r.client_name}`.slice(0, 120),
     client_name: r.client_name, client_email: r.client_email, client_phone: r.client_phone,
     description: r.description, keep_elements: r.keep_elements, dimensions: r.dimensions,

@@ -46,6 +46,7 @@ export type AnalysisInput = {
   constraints: string | null;
   answers: string | null;   // réponses de l'artisan aux questions précédentes
   hourlyRate: number;
+  sector?: string | null;   // métier de l'artisan (voir lib/sectors)
 };
 
 export type AnalysisOutput = { analysis: Analysis; ideas: Idea[]; model: string };

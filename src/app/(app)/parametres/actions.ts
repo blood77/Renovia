@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/server";
 import { slugify } from "@/lib/slug";
+import { getSector } from "@/lib/sectors";
 
 export type SaveState = { ok?: boolean; error?: string };
 
@@ -24,6 +25,7 @@ export async function saveCompany(_: SaveState, formData: FormData): Promise<Sav
 
   const payload: Record<string, unknown> = {
     name,
+    trade: getSector(String(formData.get("trade") ?? "")).id,
     contact_name: text(formData.get("contact_name")),
     phone: text(formData.get("phone"), 40),
     email: text(formData.get("email")),

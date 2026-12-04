@@ -6,11 +6,13 @@ import { Button, Card, Field, Input, Notice, Textarea } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage } from "@/lib/projects/resize";
 import { createProject, registerPhotos } from "../actions";
+import { getSector } from "@/lib/sectors";
 
 const MAX_PHOTOS = 6;
 
-export function NewProjectForm() {
+export function NewProjectForm({ sector }: { sector: string }) {
   const router = useRouter();
+  const t = getSector(sector).texts;
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +20,7 @@ export function NewProjectForm() {
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
-  const addDictation = useCallback((t: string) => setDescription((d) => (d ? `${d} ${t}` : t)), []);
+  const addDictation = useCallback((txt: string) => setDescription((d) => (d ? `${d} ${txt}` : txt)), []);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -31,7 +33,7 @@ export function NewProjectForm() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    if (photos.length === 0) return setError("Ajoutez au moins une photo du meuble.");
+    if (photos.length === 0) return setError(`Ajoutez au moins une photo ${t.ofSubject}.`);
     const fd = new FormData(e.currentTarget);
     fd.set("description", description);
     setStep("Création du projet…");
@@ -64,7 +66,7 @@ export function NewProjectForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <Card>
-        <h2 className="mb-1 text-lg font-semibold">1. Photos du meuble</h2>
+        <h2 className="mb-1 text-lg font-semibold">1. Photos {t.ofSubject}</h2>
         <p className="mb-4 text-sm text-stone-600">Une photo de face bien éclairée suffit. Ajoutez des détails si besoin ({MAX_PHOTOS} maximum).</p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button type="button" onClick={() => cameraRef.current?.click()} className="text-lg">Prendre une photo</Button>
@@ -89,24 +91,24 @@ export function NewProjectForm() {
       <Card>
         <h2 className="mb-4 text-lg font-semibold">2. La demande du client</h2>
         <div className="space-y-4">
-          <Field label="Nom du projet *"><Input name="title" required placeholder="Commode de Mme Martin" /></Field>
+          <Field label="Nom du projet *"><Input name="title" required placeholder={t.titlePlaceholder} /></Field>
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-stone-800">Que souhaite le client ?</span>
               <DictationButton onText={addDictation} />
             </div>
             <Textarea name="description_view" value={description} onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex. : moderniser cette commode des années 70 pour une chambre d'enfant, couleurs claires, garder le bois du plateau." />
+              placeholder={t.descriptionPlaceholder} />
           </div>
           <Field label="Éléments à conserver" hint="Ce qui ne doit surtout pas changer.">
-            <Input name="keep_elements" placeholder="Les poignées en laiton, le plateau en chêne" />
+            <Input name="keep_elements" placeholder={t.keepPlaceholder} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Dimensions (si connues)"><Input name="dimensions" placeholder="L 120 × P 45 × H 85 cm" /></Field>
+            <Field label={`${t.dimensionsLabel} (si connues)`}><Input name="dimensions" placeholder={t.dimensionsPlaceholder} /></Field>
             <Field label="Budget client min (€)"><Input name="budget_min" type="number" inputMode="numeric" min={0} /></Field>
             <Field label="Budget client max (€)"><Input name="budget_max" type="number" inputMode="numeric" min={0} /></Field>
           </div>
-          <Field label="Contraintes particulières"><Input name="constraints" placeholder="Doit tenir sous une fenêtre, délai 3 semaines…" /></Field>
+          <Field label="Contraintes particulières"><Input name="constraints" placeholder="Délai, accès, contraintes du client…" /></Field>
         </div>
       </Card>
 

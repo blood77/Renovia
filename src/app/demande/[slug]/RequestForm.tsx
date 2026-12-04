@@ -4,6 +4,7 @@ import { DictationButton } from "@/components/DictationButton";
 import { Button, Field, Input, Notice, Textarea } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage } from "@/lib/projects/resize";
+import { getSector } from "@/lib/sectors";
 
 const ERRORS: Record<string, string> = {
   consent_required: "Merci de cocher la case d'accord pour l'utilisation de vos photos.",
@@ -13,14 +14,15 @@ const ERRORS: Record<string, string> = {
   unknown_artisan: "Ce lien n'est plus valide.",
 };
 
-export function RequestForm({ slug, companyName }: { slug: string; companyName: string }) {
+export function RequestForm({ slug, companyName, sector }: { slug: string; companyName: string; sector: string }) {
+  const t = getSector(sector).texts;
   const [photos, setPhotos] = useState<{ file: File; url: string }[]>([]);
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const addDictation = useCallback((t: string) => setDescription((d) => (d ? `${d} ${t}` : t)), []);
+  const addDictation = useCallback((txt: string) => setDescription((d) => (d ? `${d} ${txt}` : txt)), []);
 
   if (done) {
     return (
@@ -37,7 +39,7 @@ export function RequestForm({ slug, companyName }: { slug: string; companyName: 
     setError(null);
     const fd = new FormData(e.currentTarget);
     if (fd.get("website")) return setDone(true); // piège à robots
-    if (photos.length === 0) return setError("Ajoutez au moins une photo du meuble.");
+    if (photos.length === 0) return setError(`Ajoutez au moins une photo ${t.ofSubject}.`);
     setStep("Envoi de votre demande…");
     const supabase = createClient();
     const { data: id, error: rpcError } = await supabase.rpc("submit_client_request", {
@@ -73,7 +75,7 @@ export function RequestForm({ slug, companyName }: { slug: string; companyName: 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
       <div>
-        <p className="mb-2 text-sm font-semibold">Photos du meuble *</p>
+        <p className="mb-2 text-sm font-semibold">Photos {t.ofSubject} *</p>
         <Button type="button" onClick={() => fileRef.current?.click()} className="w-full sm:w-auto">Ajouter des photos</Button>
         <input ref={fileRef} data-testid="photos" type="file" accept="image/*" multiple hidden
           onChange={(e) => { const l = e.target.files; if (l) setPhotos((p) => [...p, ...Array.from(l).map((file) => ({ file, url: URL.createObjectURL(file) }))].slice(0, 6)); e.target.value = ""; }} />
@@ -92,11 +94,11 @@ export function RequestForm({ slug, companyName }: { slug: string; companyName: 
           <DictationButton onText={addDictation} />
         </div>
         <Textarea value={description} onChange={(e) => setDescription(e.target.value)} required
-          placeholder="Ex. : je voudrais moderniser cette commode pour mon entrée, dans des tons clairs." />
+          placeholder={t.descriptionPlaceholder} />
       </div>
-      <Field label="Ce que vous voulez garder"><Input name="keep" placeholder="Les poignées, le plateau…" /></Field>
+      <Field label="Ce que vous voulez garder"><Input name="keep" placeholder={t.keepPlaceholder} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Dimensions (si vous les connaissez)"><Input name="dimensions" /></Field>
+        <Field label={`${t.dimensionsLabel} (si vous les connaissez)`}><Input name="dimensions" placeholder={t.dimensionsPlaceholder} /></Field>
         <Field label="Budget envisagé"><Input name="budget" placeholder="Ex. : 200 à 300 €" /></Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">

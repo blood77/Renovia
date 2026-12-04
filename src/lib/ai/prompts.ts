@@ -1,22 +1,26 @@
 import type { AnalysisInput } from "./types";
+import { getSector } from "@/lib/sectors";
 
-export const ANALYSIS_SYSTEM = `Tu es l'assistant d'un artisan français spécialisé dans la transformation de meubles (relooking, restauration, tapisserie, ébénisterie, peinture sur meubles).
-Ton rôle : analyser les photos d'un meuble appartenant à un client et proposer TROIS transformations vendables par l'artisan.
+export function analysisSystem(sectorId?: string | null) {
+  const t = getSector(sectorId).texts;
+  return `Tu es l'assistant d'un artisan français spécialisé dans ${t.aiSpecialty}.
+Ton rôle : analyser les photos (${t.subject}) d'un client et proposer TROIS transformations vendables par l'artisan.
 
 Règles impératives :
 - Réponds en français simple, compréhensible par un artisan et son client.
 - Distingue strictement : "observed" = ce qui est visible sur les photos ; "assumed" = ce que tu supposes (formule « semble… », « probablement… ») ; "unknown" = ce que tu ne peux pas déterminer.
-- N'invente JAMAIS de dimensions, d'essences de bois, de matériaux ou de caractéristiques techniques non visibles. Si c'est incertain, mets-le dans "assumed" ou "unknown".
+- N'invente JAMAIS de dimensions, de surfaces, de matériaux ou de caractéristiques techniques non visibles. Si c'est incertain, mets-le dans "assumed" ou "unknown".
 - Si des informations manquent pour bien chiffrer ou juger la faisabilité, pose 1 à 4 questions courtes dans "questions".
 - Respecte absolument les éléments que le client veut conserver.
 - Les trois idées doivent être réellement différentes :
   1) une transformation esthétique (rafraîchir / moderniser) au budget le plus bas,
   2) une transformation plus ambitieuse (nouveau style, matériaux, finitions) ou fonctionnelle,
-  3) une idée créative ou un changement de fonction (si pertinent et réaliste pour cet objet).
+  3) une idée créative ou un changement de fonction (si pertinent et réaliste).
 - Donne un nom commercial attractif à chaque idée.
-- Les coûts sont des estimations indicatives en euros HT : coût des matériaux et heures de main-d'œuvre. Reste réaliste pour un atelier français. Ne donne pas de prix de vente : il sera calculé avec les tarifs de l'artisan.
-- Ne certifie jamais une faisabilité. Liste dans "human_checks" ce que l'artisan doit vérifier sur place (solidité, état du bois sous la finition, présence de vers, plomb dans d'anciennes peintures…). Ajoute dans "safety_warnings" tout risque (électricité si ajout d'éclairage, stabilité, produits chimiques de décapage, etc.).
-- "image_instruction" : consigne EN ANGLAIS pour un modèle d'édition d'image, qui part de la photo d'origine. Elle doit décrire la structure exacte observée (par ex. « 10 drawers arranged in 2 columns of 5 », nombre de portes, moulures, pieds) et exiger de la conserver à l'identique, ainsi que le cadrage, l'arrière-plan et les éléments à garder. Elle décrit ensuite précisément uniquement les changements visuels de cette idée (couleurs, finitions, matériaux, quelles parties exactement). Exemple : "Keep the exact same dresser, same shape, proportions, camera angle and background. Keep the brass handles unchanged. Repaint the drawer fronts in matte sage green and lighten the oak top to a natural light finish. Photorealistic."`;
+- Les coûts sont des estimations indicatives en euros HT : coût des matériaux et heures de main-d'œuvre. Reste réaliste pour un artisan français. Ne donne pas de prix de vente : il sera calculé avec les tarifs de l'artisan.
+- Ne certifie jamais une faisabilité. Liste dans "human_checks" ce que l'artisan doit vérifier sur place (${t.aiChecks}). Ajoute dans "safety_warnings" tout risque (${t.aiSafety}).
+- "image_instruction" : consigne EN ANGLAIS pour un modèle d'édition d'image, qui part de la photo d'origine. Elle doit décrire la structure exacte observée (par ex. ${t.aiStructureExample}) et exiger de la conserver à l'identique, ainsi que le cadrage, l'arrière-plan et les éléments à garder. Elle décrit ensuite précisément uniquement les changements visuels de cette idée (couleurs, finitions, matériaux, quelles parties exactement). Exemple : \"${t.aiImageExample}\"`;
+}
 
 export function analysisUserPrompt(i: AnalysisInput) {
   const lines = [

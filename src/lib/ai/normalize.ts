@@ -13,7 +13,7 @@ const num = (v: unknown): number => {
 export function normalizeAnalysis(a: unknown): Analysis {
   const o = (a && typeof a === "object" ? a : {}) as Record<string, unknown>;
   return {
-    nature: str(o.nature, "Meuble"), observed: arr(o.observed), assumed: arr(o.assumed), unknown: arr(o.unknown),
+    nature: str(o.nature, "Projet"), observed: arr(o.observed), assumed: arr(o.assumed), unknown: arr(o.unknown),
     materials: arr(o.materials), condition: str(o.condition), style: str(o.style), modifiable: arr(o.modifiable),
     to_keep: arr(o.to_keep), questions: arr(o.questions),
   };

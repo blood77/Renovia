@@ -1,11 +1,12 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Idea } from "@/lib/ai/types";
+import { getSector } from "@/lib/sectors";
 
 export type PdfImage = { data: Buffer; format: "jpg" | "png" };
 export type ProposalProps = {
   company: { name: string; contact_name: string | null; phone: string | null; email: string | null; address: string | null; siret: string | null };
   logo: PdfImage | null;
-  project: { title: string; client_name: string | null; client_email: string | null; client_phone: string | null };
+  project: { title: string; category?: string | null; client_name: string | null; client_email: string | null; client_phone: string | null };
   idea: Idea;
   before: PdfImage | null;
   after: PdfImage | null;
@@ -130,7 +131,7 @@ export function ProposalPdf(p: ProposalProps) {
           <Text>
             Cette proposition est indicative et ne constitue pas un devis. Le visuel « après transformation » est une illustration
             générée par intelligence artificielle : il aide à se projeter mais ne garantit pas l&apos;aspect exact du résultat final.
-            La faisabilité, les matériaux et le prix définitif seront confirmés après examen du meuble par {c.name}, dans un devis
+            La faisabilité, les matériaux et le prix définitif seront confirmés après examen {getSector(p.project.category).texts.ofSubject} par {c.name}, dans un devis
             établi sous sa responsabilité.
           </Text>
         </View>

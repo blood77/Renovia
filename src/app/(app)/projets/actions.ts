@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
+import { getSector } from "@/lib/sectors";
 
 function text(v: FormDataEntryValue | null, max = 2000) {
   const s = String(v ?? "").trim().slice(0, max);
@@ -24,11 +25,12 @@ export async function createProject(formData: FormData): Promise<CreateResult> {
   if (formData.get("photo_consent") !== "on") {
     return { error: "Confirmez que votre client accepte l'utilisation de ses photos." };
   }
+  const { data: company } = await supabase.from("companies").select("trade").maybeSingle();
   const { data, error } = await supabase
     .from("projects")
     .insert({
       title,
-      category: "mobilier",
+      category: getSector(company?.trade).id,
       client_name: text(formData.get("client_name"), 120),
       client_email: text(formData.get("client_email"), 200),
       client_phone: text(formData.get("client_phone"), 40),

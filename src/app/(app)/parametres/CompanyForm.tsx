@@ -1,10 +1,11 @@
 "use client";
 import { useActionState } from "react";
-import { Button, Card, Field, Input, Notice, Textarea } from "@/components/ui";
+import { Button, Card, Field, Input, Notice, Textarea, inputClass } from "@/components/ui";
 import { saveCompany, type SaveState } from "./actions";
+import { ACTIVE_SECTORS } from "@/lib/sectors";
 
 export type Company = {
-  name: string; contact_name: string | null; phone: string | null; email: string | null; address: string | null;
+  name: string; trade: string; contact_name: string | null; phone: string | null; email: string | null; address: string | null;
   siret: string | null; hourly_rate: number; travel_fee: number; margin_pct: number; vat_pct: number;
 };
 
@@ -17,6 +18,11 @@ export function CompanyForm({ company, logoUrl }: { company: Company; logoUrl: s
         <p className="mb-5 text-sm text-stone-600">Ces informations apparaîtront sur vos propositions commerciales.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nom de l'entreprise *"><Input name="name" defaultValue={company.name} required placeholder="Atelier Dupont" /></Field>
+          <Field label="Votre métier *" hint="Adapte l'IA, vos formulaires et votre page de demande.">
+            <select name="trade" defaultValue={company.trade} className={inputClass}>
+              {ACTIVE_SECTORS.map((s) => <option key={s.id} value={s.id}>{s.label} ({s.examples})</option>)}
+            </select>
+          </Field>
           <Field label="Votre nom"><Input name="contact_name" defaultValue={company.contact_name ?? ""} placeholder="Marie Dupont" /></Field>
           <Field label="Téléphone"><Input name="phone" type="tel" defaultValue={company.phone ?? ""} placeholder="06 12 34 56 78" /></Field>
           <Field label="Email de contact"><Input name="email" type="email" defaultValue={company.email ?? ""} /></Field>

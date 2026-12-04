@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Rénov'IA — Montrez à vos clients ce que leurs meubles pourraient devenir",
+  title: "Rénov'IA — Montrez à vos clients ce que leur projet pourrait devenir",
   description:
     "Rénov'IA aide les artisans à imaginer, visualiser, chiffrer et vendre des transformations à partir d'une simple photo.",
 };
