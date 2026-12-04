@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/", "/connexion", "/auth", "/configuration"];
+const PUBLIC_PATHS = ["/", "/connexion", "/auth", "/configuration", "/demande/"];
 
 export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured()) {

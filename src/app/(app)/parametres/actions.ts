@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/server";
+import { slugify } from "@/lib/slug";
 
 export type SaveState = { ok?: boolean; error?: string };
 
@@ -45,6 +46,9 @@ export async function saveCompany(_: SaveState, formData: FormData): Promise<Sav
     if (error) return { error: "Le logo n'a pas pu être enregistré." };
     payload.logo_path = path;
   }
+
+  const { data: current } = await supabase.from("companies").select("slug").maybeSingle();
+  if (!current?.slug) payload.slug = slugify(name);
 
   const { error } = await supabase.from("companies").upsert({ owner_id: user.id, ...payload });
   if (error) return { error: "Enregistrement impossible. Réessayez." };
