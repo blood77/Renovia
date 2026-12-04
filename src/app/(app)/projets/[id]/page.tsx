@@ -41,9 +41,10 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const finalByIdea = new Map((estimates ?? []).map((e) => [e.idea_id, e.final_price != null ? Number(e.final_price) : null]));
   const analysis = project.analysis as Analysis | null;
   const budget =
-    project.budget_min || project.budget_max
-      ? `${project.budget_min ?? "?"} à ${project.budget_max ?? "?"} €`
-      : null;
+    project.budget_min && project.budget_max ? `${project.budget_min} à ${project.budget_max} €`
+    : project.budget_max ? `Jusqu'à ${project.budget_max} €`
+    : project.budget_min ? `À partir de ${project.budget_min} €`
+    : null;
   const rows: [string, string | null][] = [
     ["Demande", project.description],
     ["À conserver", project.keep_elements],
