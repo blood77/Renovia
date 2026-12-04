@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Idea } from "@/lib/ai/types";
+import { normalizeIdea } from "@/lib/ai/normalize";
 import type { EstimateData } from "@/lib/estimate/calc";
 import { getUser } from "@/lib/supabase/server";
 import { Calculator } from "./Calculator";
@@ -15,7 +15,7 @@ export default async function EstimationPage({ params }: PageProps<"/projets/[id
     supabase.from("estimates").select("*").eq("idea_id", ideaId).maybeSingle(),
   ]);
   if (!project || !ideaRow || ideaRow.project_id !== id) notFound();
-  const idea = ideaRow.data as Idea;
+  const idea = normalizeIdea(ideaRow.data);
 
   const initial: EstimateData = (existing?.lines as EstimateData | undefined)?.lines
     ? (existing!.lines as EstimateData)

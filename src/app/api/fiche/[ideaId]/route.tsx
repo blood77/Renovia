@@ -1,6 +1,6 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 import { NextResponse, type NextRequest } from "next/server";
-import type { Idea } from "@/lib/ai/types";
+import { normalizeIdea } from "@/lib/ai/normalize";
 import { compute, withVat, type EstimateData } from "@/lib/estimate/calc";
 import { ProposalPdf, type PdfImage } from "@/lib/pdf/Proposal";
 import { getUser } from "@/lib/supabase/server";
@@ -14,7 +14,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/fiche/[idea
 
   const { data: ideaRow } = await supabase.from("ideas").select("id,project_id,data").eq("id", ideaId).maybeSingle();
   if (!ideaRow) return NextResponse.json({ error: "introuvable" }, { status: 404 });
-  const idea = ideaRow.data as Idea;
+  const idea = normalizeIdea(ideaRow.data);
   const [{ data: project }, { data: company }, { data: estimate }, { data: photos }] = await Promise.all([
     supabase.from("projects").select("*").eq("id", ideaRow.project_id).single(),
     supabase.from("companies").select("*").maybeSingle(),

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getAI, AIError, type Idea } from "@/lib/ai";
 import { getUser } from "@/lib/supabase/server";
+import { normalizeIdea } from "@/lib/ai/normalize";
 
 export type AiState = { error?: string; ok?: boolean };
 
@@ -82,7 +83,7 @@ export async function generateVisual(_: AiState, formData: FormData): Promise<Ai
 
   const { data: idea } = await supabase.from("ideas").select("id,project_id,data").eq("id", ideaId).maybeSingle();
   if (!idea) return { error: "Idée introuvable." };
-  const ideaData = idea.data as Idea;
+  const ideaData = normalizeIdea(idea.data);
 
   // Image de départ : la photo d'origine, ou la version générée à retoucher.
   let basePath: string | null = null;

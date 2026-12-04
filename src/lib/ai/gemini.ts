@@ -1,5 +1,6 @@
 import "server-only";
 import { ANALYSIS_SCHEMA, ANALYSIS_SYSTEM, analysisUserPrompt } from "./prompts";
+import { normalizeAnalysis, normalizeIdea } from "./normalize";
 import { AIError, type AIProvider, type AnalysisOutput, type ImageEditOutput } from "./types";
 
 const API = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -87,7 +88,7 @@ export const gemini: AIProvider = {
     try {
       const parsed = JSON.parse(text);
       if (!parsed.analysis || !Array.isArray(parsed.ideas) || parsed.ideas.length === 0) throw new Error("incomplet");
-      return { analysis: parsed.analysis, ideas: parsed.ideas.slice(0, 3), model };
+      return { analysis: normalizeAnalysis(parsed.analysis), ideas: parsed.ideas.slice(0, 3).map(normalizeIdea), model };
     } catch {
       throw new AIError(`JSON invalide: ${text.slice(0, 300)}`, "L'analyse n'a pas abouti. Réessayez.");
     }

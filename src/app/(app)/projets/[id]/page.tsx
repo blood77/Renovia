@@ -4,7 +4,8 @@ import { Button, Card, Notice } from "@/components/ui";
 import { getUser } from "@/lib/supabase/server";
 import { deleteProject } from "../actions";
 import { StatusSelect } from "./StatusSelect";
-import type { Analysis, Idea } from "@/lib/ai/types";
+import type { Analysis } from "@/lib/ai/types";
+import { normalizeAnalysis, normalizeIdea } from "@/lib/ai/normalize";
 import { AnalysisView, AnalyzeButton } from "./AnalysisPanel";
 import { IdeaCard } from "./IdeaCard";
 import { VisualPanel, type Visual } from "./VisualPanel";
@@ -39,7 +40,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
     supabase.from("estimates").select("idea_id,final_price").eq("project_id", id),
   ]);
   const finalByIdea = new Map((estimates ?? []).map((e) => [e.idea_id, e.final_price != null ? Number(e.final_price) : null]));
-  const analysis = project.analysis as Analysis | null;
+  const analysis: Analysis | null = project.analysis ? normalizeAnalysis(project.analysis) : null;
   const budget =
     project.budget_min && project.budget_max ? `${project.budget_min} à ${project.budget_max} €`
     : project.budget_max ? `Jusqu'à ${project.budget_max} €`
@@ -94,10 +95,10 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
             <h2 className="text-2xl font-bold">3 idées de transformation</h2>
             <div className="grid gap-4 lg:grid-cols-3">
               {(ideas ?? []).map((row, i) => (
-                <IdeaCard key={row.id} idea={row.data as Idea} index={i}
+                <IdeaCard key={row.id} idea={normalizeIdea(row.data)} index={i}
                   hourlyRate={Number(company?.hourly_rate ?? 45)} marginPct={Number(company?.margin_pct ?? 30)}
                   pdfHref={`/api/fiche/${row.id}`}
-                  mailHref={mailto(project, company?.name ?? "", (row.data as Idea).name)}
+                  mailHref={mailto(project, company?.name ?? "", normalizeIdea(row.data).name)}
                   estimateHref={`/projets/${project.id}/estimation/${row.id}`} finalPrice={finalByIdea.get(row.id) ?? null} selected={row.selected}
                   visual={<VisualPanel ideaId={row.id} originalUrl={signed?.[0]?.signedUrl ?? null} visuals={visualsByIdea.get(row.id) ?? []} />} />
               ))}
