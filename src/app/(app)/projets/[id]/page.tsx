@@ -11,7 +11,7 @@ import { IdeaCard } from "./IdeaCard";
 import { VisualPanel, type Visual } from "./VisualPanel";
 import { getSector } from "@/lib/sectors";
 
-export const maxDuration = 120;
+export const maxDuration = 200;
 
 export default async function ProjectPage({ params, searchParams }: PageProps<"/projets/[id]">) {
   const { id } = await params;

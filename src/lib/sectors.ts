@@ -90,7 +90,8 @@ const JARDIN: SectorTexts = {
     " STRICT RULES: keep exactly the same place: same house and buildings, same walls, windows and doors, same fences and boundaries, " +
     "same existing trees and large plants unless the instruction explicitly changes them, same ground slope and terrain shape, same neighbouring elements. " +
     "Keep the same camera angle, perspective, framing, lighting, season and sky. Keep realistic scale: new elements must fit the real dimensions of the space. " +
-    "Only change or add what is described. Photorealistic, professional landscape design photo quality.",
+    "Only change or add what is described. New elements must be fully integrated in the scene: correct perspective and scale, real contact with the ground, matching light direction, cast shadows and color temperature, natural materials with realistic texture and wear, so it looks like a real photo taken after the work, not a pasted 3D object. " +
+    "Photorealistic, professional landscape design photo quality.",
   imageCraftsman: "landscaper",
   imageSubject: "the client's real garden or outdoor space",
 };
@@ -120,7 +121,7 @@ const CUISINE: SectorTexts = {
     " STRICT RULES: keep exactly the same room and the same kitchen layout: same number, size and position of cabinets, drawers and doors, " +
     "same appliances in the same places, same sink, window, doors, walls and ceiling, same floor unless the instruction explicitly changes it. " +
     "Keep the same camera angle, framing, perspective and lighting. Only change colors, finishes, materials and elements as described. " +
-    "Photorealistic, professional interior design photo quality.",
+    "New elements must match the room lighting, reflections and shadows, so it looks like a real photo taken after the work. Photorealistic, professional interior design photo quality.",
   imageCraftsman: "kitchen fitter",
   imageSubject: "the client's real kitchen",
 };

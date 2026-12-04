@@ -21,7 +21,7 @@ async function pickModel(kind: "text" | "image"): Promise<string | null> {
     .map((m) => m.name.replace("models/", ""))
     .filter((n) => !n.includes("preview") || kind === "image");
   const pick = kind === "image"
-    ? names.find((n) => n.includes("flash") && n.includes("image")) ?? names.find((n) => n.includes("image"))
+    ? names.find((n) => n.includes("pro") && n.includes("image")) ?? names.find((n) => n.includes("flash") && n.includes("image")) ?? names.find((n) => n.includes("image"))
     : names.find((n) => n.includes("flash") && !n.includes("lite") && !n.includes("image") && !n.includes("tts") && !n.includes("live"));
   return pick ?? null;
 }
@@ -100,7 +100,7 @@ export const gemini: AIProvider = {
   },
 
   async editImage(input): Promise<ImageEditOutput> {
-    const model = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
+    const model = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image-preview";
     const json = await call(
       model,
       {
@@ -112,7 +112,7 @@ export const gemini: AIProvider = {
         ],
         generationConfig: { responseModalities: ["IMAGE"] },
       },
-      120_000,
+      170_000,
       "image",
     );
     const parts = json.candidates?.[0]?.content?.parts ?? [];
