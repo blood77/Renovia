@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui";
 import type { Idea } from "@/lib/ai/types";
+import type { ReactNode } from "react";
 
 const AXIS: Record<string, string> = {
   esthetique: "Esthétique", fonctionnelle: "Fonctionnelle", creative: "Créative", economique: "Économique",
@@ -25,7 +26,7 @@ function Section({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function IdeaCard({ idea, index, hourlyRate, marginPct }: { idea: Idea; index: number; hourlyRate: number; marginPct: number }) {
+export function IdeaCard({ idea, index, hourlyRate, marginPct, visual }: { idea: Idea; index: number; hourlyRate: number; marginPct: number; visual?: ReactNode }) {
   const price = priceRange(idea, hourlyRate, marginPct);
   return (
     <Card className="flex flex-col gap-4">
@@ -37,6 +38,8 @@ export function IdeaCard({ idea, index, hourlyRate, marginPct }: { idea: Idea; i
         <h3 className="mt-2 text-xl font-bold">{idea.name}</h3>
         <p className="mt-1 text-stone-700">{idea.description}</p>
       </div>
+
+      {visual}
 
       <div className="rounded-xl bg-brand-50 p-4">
         <p className="text-sm text-stone-600">Prix indicatif HT (avec vos tarifs)</p>

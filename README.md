@@ -10,8 +10,8 @@ Application web qui aide les artisans du meuble à imaginer, visualiser, chiffre
 - [x] Séparation stricte des données entre entreprises (Row Level Security + stockage privé)
 - [x] Création de projet (photos depuis le téléphone, description, dictée vocale, dimensions, budget, consentement)
 - [x] Fiche projet et suppression du projet avec ses photos
-- [ ] Analyse IA + 3 idées de transformation
-- [ ] Images avant / après
+- [x] Analyse IA (observé / supposé / inconnu, questions) + 3 idées chiffrées avec faisabilité
+- [x] Images avant / après, retouche en langage naturel, versions, crédits remboursés en cas d'échec
 - [ ] Calculateur d'estimation
 - [ ] Fiche commerciale PDF
 - [ ] Mise en ligne de test, démo vidéo et email de présentation

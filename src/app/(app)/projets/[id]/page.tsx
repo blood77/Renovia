@@ -7,6 +7,7 @@ import { deleteProject } from "../actions";
 import type { Analysis, Idea } from "@/lib/ai/types";
 import { AnalysisView, AnalyzeButton } from "./AnalysisPanel";
 import { IdeaCard } from "./IdeaCard";
+import { VisualPanel, type Visual } from "./VisualPanel";
 
 export const maxDuration = 120;
 
@@ -16,8 +17,18 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
   const { supabase } = await getUser();
   const { data: project } = await supabase.from("projects").select("*").eq("id", id).maybeSingle();
   if (!project) notFound();
-  const { data: photos } = await supabase.from("project_photos").select("id,path,kind").eq("project_id", id).order("created_at");
+  const { data: photos } = await supabase.from("project_photos").select("id,path,kind,idea_id,instruction").eq("project_id", id).order("created_at");
   const originals = (photos ?? []).filter((p) => p.kind === "original");
+  const generated = (photos ?? []).filter((p) => p.kind === "generated").reverse(); // plus récentes d'abord
+  const { data: genSigned } = generated.length
+    ? await supabase.storage.from("photos").createSignedUrls(generated.map((p) => p.path), 3600)
+    : { data: [] };
+  const visualsByIdea = new Map<string, Visual[]>();
+  generated.forEach((g, i) => {
+    const url = genSigned?.[i]?.signedUrl;
+    if (!url || !g.idea_id) return;
+    visualsByIdea.set(g.idea_id, [...(visualsByIdea.get(g.idea_id) ?? []), { id: g.id, url, instruction: g.instruction }]);
+  });
   const { data: signed } = originals.length
     ? await supabase.storage.from("photos").createSignedUrls(originals.map((p) => p.path), 3600)
     : { data: [] };
@@ -61,7 +72,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
         </div>
       </Card>
 
-      <Card>
+      {rows.some(([, v]) => v) && <Card>
         <h2 className="mb-3 font-semibold">Informations</h2>
         <dl className="divide-y divide-stone-100">
           {rows.filter(([, v]) => v).map(([k, v]) => (
@@ -71,7 +82,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
             </div>
           ))}
         </dl>
-      </Card>
+      </Card>}
 
       {analysis ? (
         <>
@@ -81,10 +92,11 @@ export default async function ProjectPage({ params, searchParams }: PageProps<"/
             <div className="grid gap-4 lg:grid-cols-3">
               {(ideas ?? []).map((row, i) => (
                 <IdeaCard key={row.id} idea={row.data as Idea} index={i}
-                  hourlyRate={Number(company?.hourly_rate ?? 45)} marginPct={Number(company?.margin_pct ?? 30)} />
+                  hourlyRate={Number(company?.hourly_rate ?? 45)} marginPct={Number(company?.margin_pct ?? 30)}
+                  visual={<VisualPanel ideaId={row.id} originalUrl={signed?.[0]?.signedUrl ?? null} visuals={visualsByIdea.get(row.id) ?? []} />} />
               ))}
             </div>
-            <AnalyzeButton projectId={project.id} label="Proposer 3 autres idées (1 crédit)" withAnswers={false} />
+            <AnalyzeButton projectId={project.id} label="Remplacer par 3 nouvelles idées (1 crédit)" withAnswers={false} />
           </section>
         </>
       ) : (
